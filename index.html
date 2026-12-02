@@ -27,7 +27,6 @@
             -webkit-tap-highlight-color: transparent;
             overscroll-behavior-y: none;
         }
-        /* 네이티브 앱 터치 피드백 */
         button, label[for] {
             user-select: none;
             -webkit-user-select: none;
@@ -35,11 +34,9 @@
         button:active {
             transform: scale(0.98);
         }
-        /* 하단 Safe Area 대응 */
         .safe-bottom {
             padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
         }
-        /* 커스텀 스크롤바 */
         ::-webkit-scrollbar {
             width: 5px;
             height: 5px;
@@ -62,12 +59,11 @@
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen pb-28">
 
-    <!-- 상단 앱 바 (모바일 앱 스타일) -->
-    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
+    <!-- 상단 앱 바 -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
         <div class="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
             <div class="flex items-center gap-2.5">
                 <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-sm shrink-0">
-                    <!-- 앱 아이콘 SVG -->
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
                     </svg>
@@ -81,7 +77,6 @@
                 </div>
             </div>
 
-            <!-- 앱 설치 바로가기 버튼 -->
             <button id="headerInstallBtn" onclick="handleInstallClick()" class="px-3 py-1.5 rounded-full bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold transition flex items-center gap-1.5 border border-blue-200/70">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
@@ -93,9 +88,26 @@
 
     <!-- 메인 컨테이너 -->
     <main class="max-w-2xl mx-auto px-4 pt-4 space-y-4">
+
+        <!-- ==================== 1. 일일 기록 탭 ==================== -->
+        <section id="viewDaily" class="space-y-4 fade-in">
+
+            <!-- 날짜 선택 및 공휴일 토글 카드 -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="changeDate(-1)" aria-label="이전 날짜" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
                             </svg>
                         </button>
-                        <button onclick="goToday()" class="px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold transition">
+                        <input type="date" id="datePicker" class="px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <button type="button" onclick="changeDate(1)" aria-label="다음 날짜" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                            </svg>
+                        </button>
+                        <button type="button" onclick="goToday()" class="px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold transition">
                             오늘
                         </button>
                     </div>
@@ -104,7 +116,6 @@
                         <span id="dayBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700">
                             수요일 · 평일
                         </span>
-                        <!-- 평일일 때만 보이는 공휴일 토글 -->
                         <label id="holidayToggleWrap" class="flex items-center gap-2 cursor-pointer select-none bg-amber-50 hover:bg-amber-100/80 border border-amber-200 px-3 py-1.5 rounded-xl transition">
                             <input type="checkbox" id="holidayCheckbox" class="w-4 h-4 accent-amber-600 rounded">
                             <span class="text-xs font-semibold text-amber-800">공휴일</span>
@@ -120,13 +131,13 @@
                         <span id="morningIcon" class="w-8 h-8 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-base">☀️</span>
                         <div>
                             <h2 id="morningSectionTitle" class="text-base font-bold text-slate-900">아침 훈련</h2>
-                            <p id="morningSectionSub" class="text-xs text-slate-500">매일 아침 진행한 훈련을 체크하세요</p>
+                            <p id="morningSectionSub" class="text-xs text-slate-500">평일 아침에 진행한 훈련을 체크하세요</p>
                         </div>
                     </div>
                     <span id="morningCountBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">0개 완료</span>
                 </div>
                 <div id="morningChecklist" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                    <!-- JS로 렌더링 -->
+                    <!-- JS로 체크박스 버튼 생성 -->
                 </div>
             </div>
 
@@ -143,7 +154,7 @@
                     <span id="afternoonCountBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">0개 완료</span>
                 </div>
                 <div id="afternoonChecklist" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    <!-- JS로 렌더링 -->
+                    <!-- JS로 체크박스 버튼 생성 -->
                 </div>
             </div>
 
@@ -160,11 +171,11 @@
                     <span id="eveningCountBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">0개 완료</span>
                 </div>
                 <div id="eveningChecklist" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    <!-- JS로 렌더링 -->
+                    <!-- JS로 체크박스 버튼 생성 -->
                 </div>
             </div>
 
-            <!-- 도원이 컨디션 & 아빠의 관찰 메모 -->
+            <!-- 오늘 도원이 컨디션 & 아빠의 관찰 메모 -->
             <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 space-y-4">
                 <div>
                     <h2 class="text-base font-bold text-slate-900 mb-2.5">오늘 도원이 컨디션</h2>
@@ -204,7 +215,6 @@
                     </label>
                 </div>
 
-                <!-- 썸네일 미리보기 그리드 -->
                 <div id="photoPreviewGrid" class="mt-3 grid grid-cols-3 gap-3 hidden">
                     <!-- JS로 렌더링 -->
                 </div>
@@ -212,13 +222,13 @@
 
             <!-- 저장 및 AI 피드백 버튼 -->
             <div class="flex flex-col sm:flex-row gap-2.5">
-                <button id="btnSaveOnly" onclick="saveCurrentLog(false)" class="sm:w-1/3 py-3.5 px-4 rounded-2xl bg-white hover:bg-slate-100 text-slate-700 font-bold text-sm border border-slate-300 shadow-sm transition flex items-center justify-center gap-2">
+                <button type="button" id="btnSaveOnly" onclick="saveCurrentLog(false)" class="sm:w-1/3 py-3.5 px-4 rounded-2xl bg-white hover:bg-slate-100 text-slate-700 font-bold text-sm border border-slate-300 shadow-sm transition flex items-center justify-center gap-2">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
                     </svg>
                     기록만 저장
                 </button>
-                <button id="btnSaveAndAI" onclick="saveCurrentLog(true)" class="sm:w-2/3 py-3.5 px-5 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-sm sm:text-base shadow-md transition flex items-center justify-center gap-2">
+                <button type="button" id="btnSaveAndAI" onclick="saveCurrentLog(true)" class="sm:w-2/3 py-3.5 px-5 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-sm sm:text-base shadow-md transition flex items-center justify-center gap-2">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
                     </svg>
@@ -245,28 +255,27 @@
 
         <!-- ==================== 2. 주간·월간 평가 탭 ==================== -->
         <section id="viewReport" class="space-y-5 hidden fade-in">
-            <!-- 기간 선택 헤더 -->
             <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 space-y-4">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div class="flex bg-slate-100 p-1 rounded-xl w-full sm:w-auto">
-                        <button id="btnModeWeek" onclick="setReportMode('week')" class="flex-1 sm:flex-none px-4 py-2 text-xs sm:text-sm font-bold rounded-lg bg-white text-blue-600 shadow-sm transition">
+                        <button type="button" id="btnModeWeek" onclick="setReportMode('week')" class="flex-1 sm:flex-none px-4 py-2 text-xs sm:text-sm font-bold rounded-lg bg-white text-blue-600 shadow-sm transition">
                             주간 평가 (월~일)
                         </button>
-                        <button id="btnModeMonth" onclick="setReportMode('month')" class="flex-1 sm:flex-none px-4 py-2 text-xs sm:text-sm font-bold rounded-lg text-slate-600 hover:text-slate-900 transition">
+                        <button type="button" id="btnModeMonth" onclick="setReportMode('month')" class="flex-1 sm:flex-none px-4 py-2 text-xs sm:text-sm font-bold rounded-lg text-slate-600 hover:text-slate-900 transition">
                             월간 평가
                         </button>
                     </div>
 
                     <div class="flex items-center justify-between sm:justify-end gap-2">
-                        <button onclick="shiftReportPeriod(-1)" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                        <button type="button" onclick="shiftReportPeriod(-1)" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
                             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
                             </svg>
                         </button>
                         <span id="reportPeriodLabel" class="text-sm font-bold text-slate-800 px-2 text-center min-w-[160px]">
-                            2026년 12월 1주차
+                            이번 주
                         </span>
-                        <button onclick="shiftReportPeriod(1)" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                        <button type="button" onclick="shiftReportPeriod(1)" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
                             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
                             </svg>
@@ -303,14 +312,14 @@
                 </div>
             </div>
 
-            <!-- AI 주간/월간 종합 평가 요청 -->
+            <!-- AI 주간/월간 종합 평가 -->
             <div class="bg-gradient-to-br from-blue-50 via-white to-indigo-50 rounded-2xl p-5 shadow-sm border border-blue-200/80 space-y-4">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                         <h3 id="aiReportTitle" class="text-base font-bold text-slate-900">AI 주간 종합 평가</h3>
                         <p class="text-xs text-slate-500">선택한 기간의 모든 훈련 데이터와 아빠의 메모를 종합 분석합니다.</p>
                     </div>
-                    <button id="btnGeneratePeriodAI" onclick="generatePeriodReport()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center justify-center gap-2 shrink-0">
+                    <button type="button" id="btnGeneratePeriodAI" onclick="generatePeriodReport()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center justify-center gap-2 shrink-0">
                         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
                         </svg>
@@ -341,7 +350,6 @@
 
         <!-- ==================== 4. 앱 관리 / 설치 안내 탭 ==================== -->
         <section id="viewSettings" class="space-y-4 hidden fade-in">
-            <!-- 스마트폰 홈 화면에 앱으로 설치하기 -->
             <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
                 <div class="flex items-center gap-3">
                     <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-sm shrink-0">
@@ -355,8 +363,7 @@
                     </div>
                 </div>
 
-                <!-- 원터치 설치 버튼 (지원 브라우저에서 활성화) -->
-                <button id="pwaInstallBannerBtn" onclick="handleInstallClick()" class="w-full py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm transition hidden items-center justify-center gap-2">
+                <button type="button" id="pwaInstallBannerBtn" onclick="handleInstallClick()" class="w-full py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm transition hidden items-center justify-center gap-2">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                     </svg>
@@ -391,7 +398,7 @@
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    <button onclick="exportBackupData()" class="py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2">
+                    <button type="button" onclick="exportBackupData()" class="py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2">
                         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                         </svg>
@@ -409,7 +416,7 @@
 
             <!-- 앱 정보 -->
             <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 flex items-center justify-between text-xs text-slate-500">
-                <span>도원이 훈련 일지 앱 v1.0</span>
+                <span>도원이 훈련 일지 앱 v1.1</span>
                 <span id="settingsLogCount" class="font-semibold text-slate-700">누적 0일 기록됨</span>
             </div>
         </section>
@@ -419,25 +426,25 @@
     <!-- 하단 고정 모바일 앱 탭 바 -->
     <nav class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-lg border-t border-slate-200/90 shadow-[0_-4px_16px_rgba(15,23,42,0.06)] safe-bottom">
         <div class="max-w-2xl mx-auto grid grid-cols-4 px-2 pt-1.5 pb-1">
-            <button id="tabBtnDaily" onclick="switchTab('daily')" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-blue-600 transition">
+            <button type="button" id="tabBtnDaily" onclick="switchTab('daily')" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-blue-600 transition">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                 </svg>
                 <span class="text-[11px] font-bold">일일 기록</span>
             </button>
-            <button id="tabBtnReport" onclick="switchTab('report')" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-slate-700 transition">
+            <button type="button" id="tabBtnReport" onclick="switchTab('report')" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-slate-700 transition">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
                 </svg>
                 <span class="text-[11px] font-semibold">주간·월간</span>
             </button>
-            <button id="tabBtnHistory" onclick="switchTab('history')" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-slate-700 transition">
+            <button type="button" id="tabBtnHistory" onclick="switchTab('history')" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-slate-700 transition">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
                 <span class="text-[11px] font-semibold">누적 기록</span>
             </button>
-            <button id="tabBtnSettings" onclick="switchTab('settings')" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-slate-700 transition">
+            <button type="button" id="tabBtnSettings" onclick="switchTab('settings')" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-slate-700 transition">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
                 </svg>
@@ -449,14 +456,14 @@
     <!-- 사진 확대 모달 -->
     <div id="photoModal" onclick="closePhotoModal()" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
         <div class="relative max-w-2xl w-full flex flex-col items-center" onclick="event.stopPropagation()">
-            <button onclick="closePhotoModal()" class="self-end mb-2 px-3 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-white text-xs font-bold">
+            <button type="button" onclick="closePhotoModal()" class="self-end mb-2 px-3 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-white text-xs font-bold">
                 닫기 ✕
             </button>
             <img id="photoModalImg" src="" alt="도원이 훈련 일지 확대" class="max-h-[80vh] w-auto rounded-2xl shadow-2xl border border-white/20">
         </div>
     </div>
 
-    <!-- 토스트 알림 (하단 탭 바 위에 표시) -->
+    <!-- 토스트 알림 -->
     <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-slate-900 text-white text-xs sm:text-sm font-semibold shadow-xl opacity-0 pointer-events-none transition-all duration-300 whitespace-nowrap">
         알림 메시지
     </div>
@@ -479,7 +486,6 @@
             { value: '주의', emoji: '🩹', color: 'border-rose-500 bg-rose-50 text-rose-800' }
         ];
 
-        // 모든 훈련 항목 라벨 매핑 (통계 및 AI 리포트용)
         const ITEM_LABELS = {
             // 평일 아침
             m_wall: '아침 벽치기',
@@ -500,29 +506,49 @@
             e_personal: '저녁 개인 훈련'
         };
 
+        const LOCAL_LOGS_KEY = 'dowon_training_logs_v1';
+        const LOCAL_REPORTS_KEY = 'dowon_training_reports_v1';
+
         let db = null;
         let auth = null;
         let currentUser = null;
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'dowon-training-log';
 
-        // 메모리 캐시 (날짜 문자열 'YYYY-MM-DD' -> 로그 객체)
-        let allLogs = {};
-        // 기간별 AI 리포트 캐시 (periodKey -> 텍스트)
-        let allPeriodReports = {};
+        let allLogs = loadLocalData(LOCAL_LOGS_KEY, {});
+        let allPeriodReports = loadLocalData(LOCAL_REPORTS_KEY, {});
 
-        // 현재 편집 중인 상태
         let selectedDate = formatDate(new Date());
         let currentIsHoliday = false;
         let currentChecked = new Set();
         let currentCondition = '좋음';
-        let currentPhotos = []; // [{ dataUrl: 'data:image/jpeg;base64,...' }]
+        let currentPhotos = [];
 
-        // 주간/월간 리포트 상태
-        let reportMode = 'week'; // 'week' | 'month'
+        let reportMode = 'week';
         let reportRefDate = new Date();
+        let deferredInstallPrompt = null;
 
         // ============================================================
-        // 2. 요일 및 공휴일 기반 체크리스트 구성 함수
+        // 2. 로컬 스토리지 보조 저장 유틸리티
+        // ============================================================
+        function loadLocalData(key, fallback) {
+            try {
+                const raw = localStorage.getItem(key);
+                return raw ? JSON.parse(raw) : fallback;
+            } catch (e) {
+                return fallback;
+            }
+        }
+
+        function saveLocalData(key, value) {
+            try {
+                localStorage.setItem(key, JSON.stringify(value));
+            } catch (e) {
+                console.warn('LocalStorage save warning:', e);
+            }
+        }
+
+        // ============================================================
+        // 3. 요일 및 공휴일 기반 체크리스트 구성 함수
         // ============================================================
 
         // 평일(공휴일 제외): 아침 훈련 (벽치기, 줄넘기, 러닝)
@@ -559,8 +585,6 @@
         }
 
         // 저녁 훈련 항목 구성
-        // - 토·일·공휴일: 복합체육관 훈련, 줄넘기, 서킷 훈련, 개인 훈련
-        // - 평일(공휴일 제외): 요일별 정기(월·목: 서킷, 화: 트레이닝 센터, 수·금: 복합체육관) + 줄넘기 + 개인 훈련 + 유동 옵션
         function getEveningItemsForDay(dayIndex, isHoliday) {
             const items = [];
             const isHolidayOrWeekend = (dayIndex === 0 || dayIndex === 6 || isHoliday);
@@ -578,7 +602,7 @@
                 return items;
             }
 
-            // 평일 저녁 훈련 (요일별 정기 일정 상단 배치)
+            // 평일 요일별 정기 항목 상단 배치
             if (dayIndex === 1 || dayIndex === 4) {
                 items.push({ id: 'e_circuit', label: '서킷 훈련', badge: '월·목 정기', highlight: true });
             }
@@ -589,11 +613,9 @@
                 items.push({ id: 'e_complex', label: '복합체육관 훈련', badge: '수·금 정기', highlight: true });
             }
 
-            // 줄넘기와 개인 훈련은 매일 저녁에 포함
             items.push({ id: 'e_rope', label: '줄넘기', badge: '저녁 루틴', highlight: false });
             items.push({ id: 'e_personal', label: '개인 훈련', badge: '선택/보강', highlight: false });
 
-            // 다른 평일에도 유동/보강으로 체크 가능한 항목
             if (dayIndex !== 1 && dayIndex !== 4) {
                 items.push({ id: 'e_circuit', label: '서킷 훈련', badge: '보강/유동', highlight: false });
             }
@@ -608,7 +630,7 @@
         }
 
         // ============================================================
-        // 3. 날짜 유틸리티 함수
+        // 4. 날짜 유틸리티 함수
         // ============================================================
         function formatDate(dateObj) {
             const y = dateObj.getFullYear();
@@ -624,7 +646,7 @@
 
         function getWeekRange(refDate) {
             const d = new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate());
-            const day = d.getDay(); // 0(일) ~ 6(토)
+            const day = d.getDay();
             const diffToMon = day === 0 ? -6 : 1 - day;
             const start = new Date(d);
             start.setDate(d.getDate() + diffToMon);
@@ -640,10 +662,11 @@
         }
 
         // ============================================================
-        // 4. UI 렌더링 함수
+        // 5. UI 렌더링 함수
         // ============================================================
         function showToast(msg, isError = false) {
             const toast = document.getElementById('toast');
+            if (!toast) return;
             toast.textContent = msg;
             toast.className = `fixed bottom-24 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl text-white text-xs sm:text-sm font-semibold shadow-xl transition-all duration-300 whitespace-nowrap ${isError ? 'bg-rose-600' : 'bg-slate-900'}`;
             toast.style.opacity = '1';
@@ -659,10 +682,10 @@
             el.innerHTML = `<span class="w-2 h-2 rounded-full ${colorClass} inline-block"></span> ${text}`;
         }
 
-        // 날짜 선택 시 해당 날짜 데이터 로드 및 UI 갱신
         function loadDateIntoUI(dateStr) {
             selectedDate = dateStr;
-            document.getElementById('datePicker').value = dateStr;
+            const datePicker = document.getElementById('datePicker');
+            if (datePicker) datePicker.value = dateStr;
 
             const saved = allLogs[dateStr];
             const dateObj = parseDate(dateStr);
@@ -677,7 +700,6 @@
             document.getElementById('dadMemo').value = saved?.memo || '';
             document.getElementById('holidayCheckbox').checked = currentIsHoliday;
 
-            // 주말에는 공휴일 토글 숨김
             const holidayWrap = document.getElementById('holidayToggleWrap');
             if (isWeekend) {
                 holidayWrap.classList.add('hidden');
@@ -685,7 +707,6 @@
                 holidayWrap.classList.remove('hidden');
             }
 
-            // AI 피드백 표시
             const aiCard = document.getElementById('aiFeedbackCard');
             const aiContent = document.getElementById('aiFeedbackContent');
             if (saved?.aiFeedback) {
@@ -707,7 +728,6 @@
             const isWeekend = (dayIndex === 0 || dayIndex === 6);
             const isHolidayOrWeekend = isWeekend || currentIsHoliday;
 
-            // 요일 배지 업데이트
             const dayBadge = document.getElementById('dayBadge');
             const dayLabel = DAY_NAMES[dayIndex];
             if (isWeekend) {
@@ -721,7 +741,6 @@
                 dayBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700';
             }
 
-            // 아침 / 오전 섹션 제목 변경
             const morningTitle = document.getElementById('morningSectionTitle');
             const morningSub = document.getElementById('morningSectionSub');
             const morningIcon = document.getElementById('morningIcon');
@@ -735,17 +754,14 @@
                 morningIcon.textContent = '☀️';
             }
 
-            // 오후 섹션 안내 문구
             document.getElementById('afternoonSectionSub').textContent = isHolidayOrWeekend
                 ? '주말·공휴일 오후 훈련(조천 훈련, 학교 훈련)을 체크하세요'
                 : '평일 오후 학교 훈련을 체크하세요';
 
-            // 저녁 섹션 안내 문구
             document.getElementById('eveningSectionSub').textContent = isHolidayOrWeekend
                 ? '주말·공휴일 저녁 훈련을 체크하세요'
                 : '평일 요일별 정기 훈련 및 보강 훈련을 체크하세요';
 
-            // 각 섹션 아이템 가져오기
             const morningItems = getMorningItemsForDay(dayIndex, currentIsHoliday);
             const afternoonItems = getAfternoonItemsForDay(dayIndex, currentIsHoliday);
             const eveningItems = getEveningItemsForDay(dayIndex, currentIsHoliday);
@@ -759,6 +775,7 @@
 
         function renderChecklistGroup(containerId, items, theme) {
             const container = document.getElementById(containerId);
+            if (!container) return;
             container.innerHTML = '';
 
             const themeStyles = {
@@ -828,6 +845,7 @@
 
         function renderConditionButtons() {
             const container = document.getElementById('conditionButtons');
+            if (!container) return;
             container.innerHTML = '';
             CONDITIONS.forEach(c => {
                 const active = currentCondition === c.value;
@@ -849,7 +867,7 @@
         }
 
         // ============================================================
-        // 5. 사진 압축 및 미리보기 처리
+        // 6. 사진 압축 및 미리보기 처리
         // ============================================================
         function compressImageFile(file, maxWidth = 900, quality = 0.72) {
             return new Promise((resolve, reject) => {
@@ -897,7 +915,7 @@
                 const wrap = document.createElement('div');
                 wrap.className = 'relative aspect-square rounded-xl overflow-hidden border border-slate-200 bg-slate-100 group';
                 wrap.innerHTML = `
-                    <img src="${photo.dataUrl}" alt="훈련 일지 사진 ${idx + 1}" class="w-full h-full object-cover cursor-pointer" onclick="openPhotoModal('${idx}')">
+                    <img src="${photo.dataUrl}" alt="훈련 일지 사진 ${idx + 1}" class="w-full h-full object-cover cursor-pointer" onclick="openPhotoModal(${idx})">
                     <button type="button" onclick="removePhoto(${idx})" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/65 hover:bg-rose-600 text-white text-xs flex items-center justify-center transition shadow">
                         ✕
                     </button>
@@ -927,7 +945,7 @@
         };
 
         // ============================================================
-        // 6. Gemini AI API 호출 (지수 백오프 적용)
+        // 7. Gemini AI API 호출 (지수 백오프 적용)
         // ============================================================
         async function callGeminiAPI(payload, maxRetries = 4) {
             const apiKey = "";
@@ -977,7 +995,6 @@
 위 기록을 바탕으로 아빠에게 오늘의 피드백을 작성해 주세요.`;
 
             const parts = [{ text: userText }];
-            // 첨부된 도원이 훈련 일지 사진이 있으면 함께 전달
             if (Array.isArray(logData.photos) && logData.photos.length > 0) {
                 logData.photos.forEach(p => {
                     const base64 = p.dataUrl.split(',')[1];
@@ -999,7 +1016,7 @@
         }
 
         // ============================================================
-        // 7. 저장 및 AI 일일 피드백 실행
+        // 8. 저장 및 AI 일일 피드백 실행
         // ============================================================
         window.saveCurrentLog = async function(withAI) {
             const btnSaveOnly = document.getElementById('btnSaveOnly');
@@ -1030,16 +1047,14 @@
                     logData.aiFeedback = feedback;
                 }
 
-                // 메모리 즉시 반영
                 allLogs[selectedDate] = logData;
+                saveLocalData(LOCAL_LOGS_KEY, allLogs);
 
-                // Firestore 저장 (인증된 경우)
                 if (db && currentUser) {
                     const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'training_logs', selectedDate);
                     await setDoc(docRef, logData, { merge: true });
                 }
 
-                // UI 갱신
                 if (logData.aiFeedback) {
                     document.getElementById('aiFeedbackContent').textContent = logData.aiFeedback;
                     document.getElementById('aiFeedbackCard').classList.remove('hidden');
@@ -1059,7 +1074,7 @@
         };
 
         // ============================================================
-        // 8. 주간 · 월간 평가 및 그래프 렌더링
+        // 9. 주간 · 월간 평가 및 그래프 렌더링
         // ============================================================
         window.setReportMode = function(mode) {
             reportMode = mode;
@@ -1129,7 +1144,6 @@
             document.getElementById('statAfternoonCount').textContent = `${afternoonTotal}회`;
             document.getElementById('statEveningCount').textContent = `${eveningTotal}회`;
 
-            // 항목별 바 차트
             const barsContainer = document.getElementById('reportBars');
             const entries = Object.entries(itemCounts).sort((a, b) => b[1] - a[1]);
 
@@ -1158,7 +1172,6 @@
                 }).join('');
             }
 
-            // 저장된 AI 리포트 표시
             const reportBox = document.getElementById('aiPeriodReportBox');
             if (allPeriodReports[periodKey]) {
                 reportBox.textContent = allPeriodReports[periodKey];
@@ -1208,6 +1221,7 @@ ${summaryLines}`;
                 });
 
                 allPeriodReports[periodKey] = reportText;
+                saveLocalData(LOCAL_REPORTS_KEY, allPeriodReports);
                 reportBox.textContent = reportText;
 
                 if (db && currentUser) {
@@ -1233,14 +1247,17 @@ ${summaryLines}`;
         };
 
         // ============================================================
-        // 9. 누적 기록 리스트 렌더링
+        // 10. 누적 기록 리스트 렌더링
         // ============================================================
         function renderHistoryList() {
             const list = document.getElementById('historyList');
             const sorted = Object.values(allLogs).sort((a, b) => b.date.localeCompare(a.date));
             document.getElementById('historyTotalCount').textContent = `총 ${sorted.length}일`;
+
             const settingsCountEl = document.getElementById('settingsLogCount');
             if (settingsCountEl) settingsCountEl.textContent = `누적 ${sorted.length}일 기록됨`;
+
+            if (sorted.length === 0) {
                 list.innerHTML = `
                     <div class="bg-white rounded-2xl p-10 text-center border border-slate-200/80">
                         <p class="text-slate-400 text-sm">아직 저장된 훈련 기록이 없습니다.<br>오늘의 훈련을 체크하고 저장해 보세요!</p>
@@ -1290,7 +1307,7 @@ ${summaryLines}`;
         }
 
         // ============================================================
-        // 10. 네비게이션 및 이벤트 핸들러
+        // 11. 네비게이션, PWA 설치, 데이터 백업/복원
         // ============================================================
         window.switchTab = function(tabName) {
             const views = {
@@ -1323,10 +1340,20 @@ ${summaryLines}`;
             if (tabName === 'history') renderHistoryList();
         };
 
-        // ============================================================
-        // 10-1. PWA 매니페스트 동적 생성 & 앱 설치 핸들러
-        // ============================================================
-        let deferredInstallPrompt = null;
+        window.changeDate = function(delta) {
+            const d = parseDate(selectedDate);
+            d.setDate(d.getDate() + delta);
+            loadDateIntoUI(formatDate(d));
+        };
+
+        window.goToday = function() {
+            loadDateIntoUI(formatDate(new Date()));
+        };
+
+        window.jumpToDate = function(dateStr) {
+            loadDateIntoUI(dateStr);
+            switchTab('daily');
+        };
 
         function setupPWAManifest() {
             const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2563eb"/><stop offset="100%" stop-color="#4f46e5"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#g)"/><path d="M168 256l60 60 124-124" fill="none" stroke="#ffffff" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -1378,9 +1405,6 @@ ${summaryLines}`;
             }
         };
 
-        // ============================================================
-        // 10-2. 훈련 데이터 백업 / 복원 (JSON)
-        // ============================================================
         window.exportBackupData = function() {
             const payload = {
                 exportedAt: new Date().toISOString(),
@@ -1397,64 +1421,6 @@ ${summaryLines}`;
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
             showToast('전체 훈련 기록 백업 파일이 다운로드되었습니다.');
-        };
-
-        document.getElementById('importBackupInput').addEventListener('change', async (e) => {
-            const file = e.target.files?.[0];
-            if (!file) return;
-            try {
-                const text = await file.text();
-                const parsed = JSON.parse(text);
-                const importedLogs = parsed.logs || {};
-                const importedReports = parsed.reports || {};
-
-                let count = 0;
-                for (const [dateKey, logObj] of Object.entries(importedLogs)) {
-                    allLogs[dateKey] = logObj;
-                    count++;
-                    if (db && currentUser) {
-                        const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'training_logs', dateKey);
-                        await setDoc(docRef, logObj, { merge: true });
-                    }
-                }
-                for (const [pKey, content] of Object.entries(importedReports)) {
-                    allPeriodReports[pKey] = content;
-                    if (db && currentUser) {
-                        const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'ai_reports', pKey);
-                        await setDoc(docRef, { periodKey: pKey, content, updatedAt: new Date().toISOString() }, { merge: true });
-                    }
-                }
-
-                loadDateIntoUI(selectedDate);
-                renderHistoryList();
-                renderReportView();
-                showToast(`총 ${count}일의 훈련 기록을 성공적으로 복원했습니다!`);
-            } catch (err) {
-                console.error(err);
-                showToast('올바른 백업 파일이 아닙니다.', true);
-            } finally {
-                e.target.value = '';
-            }
-        });
-
-            if (tabName === 'report') renderReportView();
-            if (tabName === 'history') renderHistoryList();
-        };
-
-        window.changeDate = function(delta) {
-            const d = parseDate(selectedDate);
-            d.setDate(d.getDate() + delta);
-            loadDateIntoUI(formatDate(d));
-        };
-
-        window.goToday = function() {
-            loadDateIntoUI(formatDate(new Date()));
-        };
-
-        window.jumpToDate = function(dateStr) {
-            loadDateIntoUI(dateStr);
-            switchTab('daily');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
         };
 
         // DOM 이벤트 바인딩
@@ -1492,13 +1458,53 @@ ${summaryLines}`;
             e.target.value = '';
         });
 
+        document.getElementById('importBackupInput').addEventListener('change', async (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            try {
+                const text = await file.text();
+                const parsed = JSON.parse(text);
+                const importedLogs = parsed.logs || {};
+                const importedReports = parsed.reports || {};
+
+                let count = 0;
+                for (const [dateKey, logObj] of Object.entries(importedLogs)) {
+                    allLogs[dateKey] = logObj;
+                    count++;
+                    if (db && currentUser) {
+                        const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'training_logs', dateKey);
+                        await setDoc(docRef, logObj, { merge: true });
+                    }
+                }
+                for (const [pKey, content] of Object.entries(importedReports)) {
+                    allPeriodReports[pKey] = content;
+                    if (db && currentUser) {
+                        const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'ai_reports', pKey);
+                        await setDoc(docRef, { periodKey: pKey, content, updatedAt: new Date().toISOString() }, { merge: true });
+                    }
+                }
+
+                saveLocalData(LOCAL_LOGS_KEY, allLogs);
+                saveLocalData(LOCAL_REPORTS_KEY, allPeriodReports);
+                loadDateIntoUI(selectedDate);
+                renderHistoryList();
+                renderReportView();
+                showToast(`총 ${count}일의 훈련 기록을 성공적으로 복원했습니다!`);
+            } catch (err) {
+                console.error(err);
+                showToast('올바른 백업 파일이 아닙니다.', true);
+            } finally {
+                e.target.value = '';
+            }
+        });
+
         // ============================================================
-        // 11. Firebase 초기화 및 실시간 동기화
+        // 12. Firebase 초기화 및 실시간 동기화
         // ============================================================
         async function initFirebase() {
             try {
                 if (typeof __firebase_config === 'undefined' || !__firebase_config) {
-                    setSyncStatus('임시 모드 (현재 세션 저장)', 'bg-slate-400');
+                    setSyncStatus('기기 자동 저장 모드', 'bg-blue-500');
                     return;
                 }
 
@@ -1507,7 +1513,6 @@ ${summaryLines}`;
                 auth = getAuth(app);
                 db = getFirestore(app);
 
-                // RULE 3: 인증 완료 후 쿼리 실행
                 if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
                     await signInWithCustomToken(auth, __initial_auth_token);
                 } else {
@@ -1519,10 +1524,9 @@ ${summaryLines}`;
                     currentUser = user;
                     setSyncStatus('클라우드 자동 동기화 중', 'bg-emerald-500');
 
-                    // RULE 1 & RULE 2: 엄격한 경로 & 단순 collection 구독
                     const logsCol = collection(db, 'artifacts', appId, 'users', user.uid, 'training_logs');
                     onSnapshot(logsCol, (snapshot) => {
-                        const updated = {};
+                        const updated = { ...allLogs };
                         snapshot.forEach(docSnap => {
                             const data = docSnap.data();
                             if (data && data.date) {
@@ -1530,7 +1534,7 @@ ${summaryLines}`;
                             }
                         });
                         allLogs = updated;
-                        // 현재 보고 있는 날짜가 처음 로드된 경우 반영
+                        saveLocalData(LOCAL_LOGS_KEY, allLogs);
                         if (!window._initialLoaded) {
                             window._initialLoaded = true;
                             loadDateIntoUI(selectedDate);
@@ -1539,12 +1543,12 @@ ${summaryLines}`;
                         renderReportView();
                     }, (error) => {
                         console.error('Logs sync error:', error);
-                        setSyncStatus('동기화 오류 (재연결 대기)', 'bg-rose-500');
+                        setSyncStatus('기기 자동 저장 모드', 'bg-blue-500');
                     });
 
                     const reportsCol = collection(db, 'artifacts', appId, 'users', user.uid, 'ai_reports');
                     onSnapshot(reportsCol, (snapshot) => {
-                        const updatedReports = {};
+                        const updatedReports = { ...allPeriodReports };
                         snapshot.forEach(docSnap => {
                             const data = docSnap.data();
                             if (data && data.periodKey) {
@@ -1552,6 +1556,7 @@ ${summaryLines}`;
                             }
                         });
                         allPeriodReports = updatedReports;
+                        saveLocalData(LOCAL_REPORTS_KEY, allPeriodReports);
                         renderReportView();
                     }, (error) => {
                         console.error('Reports sync error:', error);
@@ -1559,13 +1564,15 @@ ${summaryLines}`;
                 });
             } catch (err) {
                 console.error('Firebase init error:', err);
-                setSyncStatus('임시 모드 (현재 세션 저장)', 'bg-slate-400');
+                setSyncStatus('기기 자동 저장 모드', 'bg-blue-500');
             }
         }
 
-        // 초기 화면 렌더링
+        // 초기 실행
         setupPWAManifest();
         loadDateIntoUI(selectedDate);
+        renderHistoryList();
+        renderReportView();
         initFirebase();
     </script>
 </body>
