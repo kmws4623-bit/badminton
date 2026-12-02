@@ -1,0 +1,1572 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>도원이 훈련 일지</title>
+
+    <!-- 모바일 앱(PWA) 메타 태그 -->
+    <meta name="application-name" content="도원이 훈련 일지">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="도원이 훈련일지">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#2563eb">
+    <link id="dynamicManifest" rel="manifest" href="">
+    <link id="appleTouchIcon" rel="apple-touch-icon" href="">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Noto Sans KR -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: none;
+        }
+        /* 네이티브 앱 터치 피드백 */
+        button, label[for] {
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        button:active {
+            transform: scale(0.98);
+        }
+        /* 하단 Safe Area 대응 */
+        .safe-bottom {
+            padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+        }
+        /* 커스텀 스크롤바 */
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        .fade-in {
+            animation: fadeIn 0.22s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen pb-28">
+
+    <!-- 상단 앱 바 (모바일 앱 스타일) -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
+        <div class="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-sm shrink-0">
+                    <!-- 앱 아이콘 SVG -->
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-base font-bold text-slate-900 leading-tight tracking-tight">도원이 훈련 일지</h1>
+                    <p id="syncStatus" class="text-[11px] text-slate-500 flex items-center gap-1 mt-0.5">
+                        <span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span>
+                        연결 준비 중...
+                    </p>
+                </div>
+            </div>
+
+            <!-- 앱 설치 바로가기 버튼 -->
+            <button id="headerInstallBtn" onclick="handleInstallClick()" class="px-3 py-1.5 rounded-full bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold transition flex items-center gap-1.5 border border-blue-200/70">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                </svg>
+                앱 설치
+            </button>
+        </div>
+    </header>
+
+    <!-- 메인 컨테이너 -->
+    <main class="max-w-2xl mx-auto px-4 pt-4 space-y-4">
+                            </svg>
+                        </button>
+                        <button onclick="goToday()" class="px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold transition">
+                            오늘
+                        </button>
+                    </div>
+
+                    <div class="flex items-center justify-between sm:justify-end gap-3">
+                        <span id="dayBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700">
+                            수요일 · 평일
+                        </span>
+                        <!-- 평일일 때만 보이는 공휴일 토글 -->
+                        <label id="holidayToggleWrap" class="flex items-center gap-2 cursor-pointer select-none bg-amber-50 hover:bg-amber-100/80 border border-amber-200 px-3 py-1.5 rounded-xl transition">
+                            <input type="checkbox" id="holidayCheckbox" class="w-4 h-4 accent-amber-600 rounded">
+                            <span class="text-xs font-semibold text-amber-800">공휴일</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 아침 훈련 (평일) / 오전 훈련 (토·일·공휴일) -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80">
+                <div class="flex items-center justify-between mb-3.5">
+                    <div class="flex items-center gap-2">
+                        <span id="morningIcon" class="w-8 h-8 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-base">☀️</span>
+                        <div>
+                            <h2 id="morningSectionTitle" class="text-base font-bold text-slate-900">아침 훈련</h2>
+                            <p id="morningSectionSub" class="text-xs text-slate-500">매일 아침 진행한 훈련을 체크하세요</p>
+                        </div>
+                    </div>
+                    <span id="morningCountBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">0개 완료</span>
+                </div>
+                <div id="morningChecklist" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <!-- JS로 렌더링 -->
+                </div>
+            </div>
+
+            <!-- 오후 훈련 -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80">
+                <div class="flex items-center justify-between mb-3.5">
+                    <div class="flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center text-base">🌤️</span>
+                        <div>
+                            <h2 class="text-base font-bold text-slate-900">오후 훈련</h2>
+                            <p id="afternoonSectionSub" class="text-xs text-slate-500">오후에 진행한 훈련을 체크하세요</p>
+                        </div>
+                    </div>
+                    <span id="afternoonCountBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">0개 완료</span>
+                </div>
+                <div id="afternoonChecklist" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <!-- JS로 렌더링 -->
+                </div>
+            </div>
+
+            <!-- 저녁 훈련 -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80">
+                <div class="flex items-center justify-between mb-3.5">
+                    <div class="flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-base">🌙</span>
+                        <div>
+                            <h2 class="text-base font-bold text-slate-900">저녁 훈련</h2>
+                            <p id="eveningSectionSub" class="text-xs text-slate-500">요일별 정기 훈련과 보강 훈련을 체크하세요</p>
+                        </div>
+                    </div>
+                    <span id="eveningCountBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">0개 완료</span>
+                </div>
+                <div id="eveningChecklist" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <!-- JS로 렌더링 -->
+                </div>
+            </div>
+
+            <!-- 도원이 컨디션 & 아빠의 관찰 메모 -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 space-y-4">
+                <div>
+                    <h2 class="text-base font-bold text-slate-900 mb-2.5">오늘 도원이 컨디션</h2>
+                    <div id="conditionButtons" class="grid grid-cols-5 gap-2">
+                        <!-- JS로 렌더링 -->
+                    </div>
+                </div>
+
+                <div>
+                    <label for="dadMemo" class="block text-base font-bold text-slate-900 mb-1.5">아빠의 관찰 메모</label>
+                    <p class="text-xs text-slate-500 mb-2">구체적인 훈련 내용, 자세, 집중도, 체력 상태, 칭찬할 점 등을 자유롭게 적어주세요.</p>
+                    <textarea id="dadMemo" rows="4" placeholder="예: 오늘 학교 훈련에서 풋워크 집중력이 좋았고, 저녁 서킷 훈련도 끝까지 포기하지 않고 잘 버텨냄. 무릎이나 발목 통증은 없다고 함." class="w-full p-3.5 rounded-xl border border-slate-300 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 resize-y"></textarea>
+                </div>
+            </div>
+
+            <!-- 도원이 훈련 일지 사진 업로드 -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80">
+                <div class="flex items-center justify-between mb-2">
+                    <div class="flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-base">📷</span>
+                        <div>
+                            <h2 class="text-base font-bold text-slate-900">도원이 훈련 일지 사진</h2>
+                            <p class="text-xs text-slate-500">도원이가 직접 쓴 일지를 찍어 올리면 AI가 함께 분석해 드려요 (최대 3장)</p>
+                        </div>
+                    </div>
+                    <span id="photoCountBadge" class="text-xs font-semibold text-slate-500">0 / 3</span>
+                </div>
+
+                <div class="mt-3 flex flex-wrap gap-3 items-center">
+                    <label class="cursor-pointer inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition border border-slate-200">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                        사진 촬영 / 선택
+                        <input type="file" id="photoInput" accept="image/*" multiple class="hidden">
+                    </label>
+                </div>
+
+                <!-- 썸네일 미리보기 그리드 -->
+                <div id="photoPreviewGrid" class="mt-3 grid grid-cols-3 gap-3 hidden">
+                    <!-- JS로 렌더링 -->
+                </div>
+            </div>
+
+            <!-- 저장 및 AI 피드백 버튼 -->
+            <div class="flex flex-col sm:flex-row gap-2.5">
+                <button id="btnSaveOnly" onclick="saveCurrentLog(false)" class="sm:w-1/3 py-3.5 px-4 rounded-2xl bg-white hover:bg-slate-100 text-slate-700 font-bold text-sm border border-slate-300 shadow-sm transition flex items-center justify-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+                    </svg>
+                    기록만 저장
+                </button>
+                <button id="btnSaveAndAI" onclick="saveCurrentLog(true)" class="sm:w-2/3 py-3.5 px-5 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-sm sm:text-base shadow-md transition flex items-center justify-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    </svg>
+                    저장하고 AI 코치 피드백 받기
+                </button>
+            </div>
+
+            <!-- AI 일일 피드백 결과 카드 -->
+            <div id="aiFeedbackCard" class="bg-gradient-to-br from-indigo-50 via-white to-blue-50 rounded-2xl p-5 shadow-sm border border-indigo-200/80 hidden">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-sm font-bold shadow-sm">AI</span>
+                        <div>
+                            <h3 class="text-sm sm:text-base font-bold text-indigo-950">AI 코치의 일일 피드백</h3>
+                            <p class="text-[11px] text-indigo-600">오늘 훈련량 · 컨디션 · 아빠 메모 · 일지 사진 기반</p>
+                        </div>
+                    </div>
+                </div>
+                <div id="aiFeedbackContent" class="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap bg-white/80 rounded-xl p-4 border border-indigo-100">
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ==================== 2. 주간·월간 평가 탭 ==================== -->
+        <section id="viewReport" class="space-y-5 hidden fade-in">
+            <!-- 기간 선택 헤더 -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex bg-slate-100 p-1 rounded-xl w-full sm:w-auto">
+                        <button id="btnModeWeek" onclick="setReportMode('week')" class="flex-1 sm:flex-none px-4 py-2 text-xs sm:text-sm font-bold rounded-lg bg-white text-blue-600 shadow-sm transition">
+                            주간 평가 (월~일)
+                        </button>
+                        <button id="btnModeMonth" onclick="setReportMode('month')" class="flex-1 sm:flex-none px-4 py-2 text-xs sm:text-sm font-bold rounded-lg text-slate-600 hover:text-slate-900 transition">
+                            월간 평가
+                        </button>
+                    </div>
+
+                    <div class="flex items-center justify-between sm:justify-end gap-2">
+                        <button onclick="shiftReportPeriod(-1)" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                            </svg>
+                        </button>
+                        <span id="reportPeriodLabel" class="text-sm font-bold text-slate-800 px-2 text-center min-w-[160px]">
+                            2026년 12월 1주차
+                        </span>
+                        <button onclick="shiftReportPeriod(1)" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 요약 통계 카드 4개 -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+                        <p class="text-xs text-slate-500 font-medium">기록된 훈련일</p>
+                        <p id="statTotalDays" class="text-xl font-bold text-slate-900 mt-1">0일</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200/60">
+                        <p class="text-xs text-amber-700 font-medium">아침·오전 훈련</p>
+                        <p id="statMorningCount" class="text-xl font-bold text-amber-900 mt-1">0회</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-sky-50/70 border border-sky-200/60">
+                        <p class="text-xs text-sky-700 font-medium">오후 훈련</p>
+                        <p id="statAfternoonCount" class="text-xl font-bold text-sky-900 mt-1">0회</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-200/60">
+                        <p class="text-xs text-indigo-700 font-medium">저녁 훈련</p>
+                        <p id="statEveningCount" class="text-xl font-bold text-indigo-900 mt-1">0회</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 항목별 훈련 횟수 그래프 -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80">
+                <h3 class="text-base font-bold text-slate-900 mb-3">항목별 훈련 누적 횟수</h3>
+                <div id="reportBars" class="space-y-2.5">
+                    <!-- JS로 렌더링 -->
+                </div>
+            </div>
+
+            <!-- AI 주간/월간 종합 평가 요청 -->
+            <div class="bg-gradient-to-br from-blue-50 via-white to-indigo-50 rounded-2xl p-5 shadow-sm border border-blue-200/80 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h3 id="aiReportTitle" class="text-base font-bold text-slate-900">AI 주간 종합 평가</h3>
+                        <p class="text-xs text-slate-500">선택한 기간의 모든 훈련 데이터와 아빠의 메모를 종합 분석합니다.</p>
+                    </div>
+                    <button id="btnGeneratePeriodAI" onclick="generatePeriodReport()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center justify-center gap-2 shrink-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                        </svg>
+                        AI 종합 평가 생성
+                    </button>
+                </div>
+
+                <div id="aiPeriodReportBox" class="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap bg-white/90 rounded-xl p-4 border border-indigo-100 min-h-[90px]">
+                    버튼을 눌러 선택한 기간의 AI 종합 평가를 받아보세요.
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 3. 누적 기록 탭 ==================== -->
+        <section id="viewHistory" class="space-y-4 hidden fade-in">
+            <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 flex items-center justify-between">
+                <div>
+                    <h2 class="text-base font-bold text-slate-900">누적 훈련 기록</h2>
+                    <p class="text-xs text-slate-500">날짜를 클릭하면 해당 일지의 상세 내용과 수정 화면으로 이동합니다.</p>
+                </div>
+                <span id="historyTotalCount" class="px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold">총 0일</span>
+            </div>
+
+            <div id="historyList" class="space-y-3">
+                <!-- JS로 렌더링 -->
+            </div>
+        </section>
+
+        <!-- ==================== 4. 앱 관리 / 설치 안내 탭 ==================== -->
+        <section id="viewSettings" class="space-y-4 hidden fade-in">
+            <!-- 스마트폰 홈 화면에 앱으로 설치하기 -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-sm shrink-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="text-base font-bold text-slate-900">스마트폰 앱으로 설치하기</h2>
+                        <p class="text-xs text-slate-500">홈 화면에 추가하면 일반 앱처럼 전체 화면으로 바로 실행됩니다.</p>
+                    </div>
+                </div>
+
+                <!-- 원터치 설치 버튼 (지원 브라우저에서 활성화) -->
+                <button id="pwaInstallBannerBtn" onclick="handleInstallClick()" class="w-full py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm transition hidden items-center justify-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                    </svg>
+                    지금 바로 홈 화면에 앱 설치하기
+                </button>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+                        <p class="font-bold text-slate-900 flex items-center gap-1.5">🤖 안드로이드 (갤럭시)</p>
+                        <ol class="list-decimal list-inside text-slate-600 space-y-1 leading-relaxed">
+                            <li>크롬(Chrome) 또는 삼성 인터넷으로 열기</li>
+                            <li>우측 상단 <strong>메뉴(⋮)</strong> 버튼 누르기</li>
+                            <li><strong>'홈 화면에 추가'</strong> 또는 <strong>'앱 설치'</strong> 선택</li>
+                        </ol>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+                        <p class="font-bold text-slate-900 flex items-center gap-1.5">🍎 아이폰 (iOS)</p>
+                        <ol class="list-decimal list-inside text-slate-600 space-y-1 leading-relaxed">
+                            <li>사파리(Safari) 브라우저로 열기</li>
+                            <li>하단 중앙 <strong>공유(↑)</strong> 버튼 누르기</li>
+                            <li><strong>'홈 화면에 추가'</strong> 선택 후 추가</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 데이터 백업 및 복원 -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-3.5">
+                <div>
+                    <h2 class="text-base font-bold text-slate-900">훈련 데이터 백업 및 복원</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">소중한 도원이의 훈련 기록을 파일로 저장하거나 다른 기기에서 불러올 수 있습니다.</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <button onclick="exportBackupData()" class="py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                        </svg>
+                        전체 기록 파일로 백업
+                    </button>
+                    <label class="cursor-pointer py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 border border-slate-200">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                        </svg>
+                        백업 파일 불러오기
+                        <input type="file" id="importBackupInput" accept="application/json" class="hidden">
+                    </label>
+                </div>
+            </div>
+
+            <!-- 앱 정보 -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 flex items-center justify-between text-xs text-slate-500">
+                <span>도원이 훈련 일지 앱 v1.0</span>
+                <span id="settingsLogCount" class="font-semibold text-slate-700">누적 0일 기록됨</span>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 하단 고정 모바일 앱 탭 바 -->
+    <nav class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-lg border-t border-slate-200/90 shadow-[0_-4px_16px_rgba(15,23,42,0.06)] safe-bottom">
+        <div class="max-w-2xl mx-auto grid grid-cols-4 px-2 pt-1.5 pb-1">
+            <button id="tabBtnDaily" onclick="switchTab('daily')" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-blue-600 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                </svg>
+                <span class="text-[11px] font-bold">일일 기록</span>
+            </button>
+            <button id="tabBtnReport" onclick="switchTab('report')" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-slate-700 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>
+                <span class="text-[11px] font-semibold">주간·월간</span>
+            </button>
+            <button id="tabBtnHistory" onclick="switchTab('history')" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-slate-700 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span class="text-[11px] font-semibold">누적 기록</span>
+            </button>
+            <button id="tabBtnSettings" onclick="switchTab('settings')" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-slate-700 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                </svg>
+                <span class="text-[11px] font-semibold">앱 관리</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- 사진 확대 모달 -->
+    <div id="photoModal" onclick="closePhotoModal()" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="relative max-w-2xl w-full flex flex-col items-center" onclick="event.stopPropagation()">
+            <button onclick="closePhotoModal()" class="self-end mb-2 px-3 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-white text-xs font-bold">
+                닫기 ✕
+            </button>
+            <img id="photoModalImg" src="" alt="도원이 훈련 일지 확대" class="max-h-[80vh] w-auto rounded-2xl shadow-2xl border border-white/20">
+        </div>
+    </div>
+
+    <!-- 토스트 알림 (하단 탭 바 위에 표시) -->
+    <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-slate-900 text-white text-xs sm:text-sm font-semibold shadow-xl opacity-0 pointer-events-none transition-all duration-300 whitespace-nowrap">
+        알림 메시지
+    </div>
+
+    <!-- Firebase & 앱 로직 스크립트 -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // ============================================================
+        // 1. 전역 상태 및 상수 정의
+        // ============================================================
+        const DAY_NAMES = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
+        const CONDITIONS = [
+            { value: '최상', emoji: '🔥', color: 'border-emerald-500 bg-emerald-50 text-emerald-800' },
+            { value: '좋음', emoji: '😊', color: 'border-blue-500 bg-blue-50 text-blue-800' },
+            { value: '보통', emoji: '🙂', color: 'border-slate-500 bg-slate-100 text-slate-800' },
+            { value: '피곤함', emoji: '😮‍💨', color: 'border-amber-500 bg-amber-50 text-amber-800' },
+            { value: '주의', emoji: '🩹', color: 'border-rose-500 bg-rose-50 text-rose-800' }
+        ];
+
+        // 모든 훈련 항목 라벨 매핑 (통계 및 AI 리포트용)
+        const ITEM_LABELS = {
+            // 평일 아침
+            m_wall: '아침 벽치기',
+            m_rope: '아침 줄넘기',
+            m_run: '아침 러닝',
+            // 주말·공휴일 오전
+            am_center: '오전 트레이닝 센터',
+            am_lesson: '오전 개인 레슨',
+            am_rope: '오전 줄넘기',
+            // 오후
+            a_school: '오후 학교 훈련',
+            a_jocheon: '오후 조천 훈련',
+            // 저녁
+            e_circuit: '저녁 서킷 훈련',
+            e_center: '저녁 트레이닝 센터',
+            e_complex: '저녁 복합체육관',
+            e_rope: '저녁 줄넘기',
+            e_personal: '저녁 개인 훈련'
+        };
+
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'dowon-training-log';
+
+        // 메모리 캐시 (날짜 문자열 'YYYY-MM-DD' -> 로그 객체)
+        let allLogs = {};
+        // 기간별 AI 리포트 캐시 (periodKey -> 텍스트)
+        let allPeriodReports = {};
+
+        // 현재 편집 중인 상태
+        let selectedDate = formatDate(new Date());
+        let currentIsHoliday = false;
+        let currentChecked = new Set();
+        let currentCondition = '좋음';
+        let currentPhotos = []; // [{ dataUrl: 'data:image/jpeg;base64,...' }]
+
+        // 주간/월간 리포트 상태
+        let reportMode = 'week'; // 'week' | 'month'
+        let reportRefDate = new Date();
+
+        // ============================================================
+        // 2. 요일 및 공휴일 기반 체크리스트 구성 함수
+        // ============================================================
+
+        // 평일(공휴일 제외): 아침 훈련 (벽치기, 줄넘기, 러닝)
+        // 토·일·공휴일: 오전 훈련 (트레이닝 센터 훈련, 개인 레슨, 줄넘기)
+        function getMorningItemsForDay(dayIndex, isHoliday) {
+            const isHolidayOrWeekend = (dayIndex === 0 || dayIndex === 6 || isHoliday);
+            if (isHolidayOrWeekend) {
+                return [
+                    { id: 'am_center', label: '트레이닝 센터 훈련', badge: '오전', highlight: true },
+                    { id: 'am_lesson', label: '개인 레슨', badge: '오전', highlight: false },
+                    { id: 'am_rope', label: '줄넘기', badge: '오전', highlight: false }
+                ];
+            }
+            return [
+                { id: 'm_wall', label: '벽치기', badge: '아침', highlight: false },
+                { id: 'm_rope', label: '줄넘기', badge: '아침', highlight: false },
+                { id: 'm_run', label: '러닝', badge: '아침', highlight: false }
+            ];
+        }
+
+        // 평일(공휴일 제외): 학교 훈련만 표시
+        // 토·일·공휴일: 조천 훈련, 학교 훈련 표시
+        function getAfternoonItemsForDay(dayIndex, isHoliday) {
+            const isHolidayOrWeekend = (dayIndex === 0 || dayIndex === 6 || isHoliday);
+            if (isHolidayOrWeekend) {
+                return [
+                    { id: 'a_jocheon', label: '조천 훈련', badge: '주말/공휴일', highlight: true },
+                    { id: 'a_school', label: '학교 훈련', badge: '선택', highlight: false }
+                ];
+            }
+            return [
+                { id: 'a_school', label: '학교 훈련', badge: '평일 정기', highlight: true }
+            ];
+        }
+
+        // 저녁 훈련 항목 구성
+        // - 토·일·공휴일: 복합체육관 훈련, 줄넘기, 서킷 훈련, 개인 훈련
+        // - 평일(공휴일 제외): 요일별 정기(월·목: 서킷, 화: 트레이닝 센터, 수·금: 복합체육관) + 줄넘기 + 개인 훈련 + 유동 옵션
+        function getEveningItemsForDay(dayIndex, isHoliday) {
+            const items = [];
+            const isHolidayOrWeekend = (dayIndex === 0 || dayIndex === 6 || isHoliday);
+
+            if (isHolidayOrWeekend) {
+                items.push({
+                    id: 'e_complex',
+                    label: '복합체육관 훈련',
+                    badge: dayIndex === 0 ? '일요일 정기' : '주말/공휴일',
+                    highlight: true
+                });
+                items.push({ id: 'e_rope', label: '줄넘기', badge: '저녁 루틴', highlight: false });
+                items.push({ id: 'e_circuit', label: '서킷 훈련', badge: '선택/보강', highlight: false });
+                items.push({ id: 'e_personal', label: '개인 훈련', badge: '선택/보강', highlight: false });
+                return items;
+            }
+
+            // 평일 저녁 훈련 (요일별 정기 일정 상단 배치)
+            if (dayIndex === 1 || dayIndex === 4) {
+                items.push({ id: 'e_circuit', label: '서킷 훈련', badge: '월·목 정기', highlight: true });
+            }
+            if (dayIndex === 2) {
+                items.push({ id: 'e_center', label: '트레이닝 센터 훈련', badge: '화요일 정기', highlight: true });
+            }
+            if (dayIndex === 3 || dayIndex === 5) {
+                items.push({ id: 'e_complex', label: '복합체육관 훈련', badge: '수·금 정기', highlight: true });
+            }
+
+            // 줄넘기와 개인 훈련은 매일 저녁에 포함
+            items.push({ id: 'e_rope', label: '줄넘기', badge: '저녁 루틴', highlight: false });
+            items.push({ id: 'e_personal', label: '개인 훈련', badge: '선택/보강', highlight: false });
+
+            // 다른 평일에도 유동/보강으로 체크 가능한 항목
+            if (dayIndex !== 1 && dayIndex !== 4) {
+                items.push({ id: 'e_circuit', label: '서킷 훈련', badge: '보강/유동', highlight: false });
+            }
+            if (dayIndex !== 2) {
+                items.push({ id: 'e_center', label: '트레이닝 센터 훈련', badge: '보강/유동', highlight: false });
+            }
+            if (dayIndex !== 3 && dayIndex !== 5) {
+                items.push({ id: 'e_complex', label: '복합체육관 훈련', badge: '보강/유동', highlight: false });
+            }
+
+            return items;
+        }
+
+        // ============================================================
+        // 3. 날짜 유틸리티 함수
+        // ============================================================
+        function formatDate(dateObj) {
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function parseDate(dateStr) {
+            const [y, m, d] = dateStr.split('-').map(Number);
+            return new Date(y, m - 1, d);
+        }
+
+        function getWeekRange(refDate) {
+            const d = new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate());
+            const day = d.getDay(); // 0(일) ~ 6(토)
+            const diffToMon = day === 0 ? -6 : 1 - day;
+            const start = new Date(d);
+            start.setDate(d.getDate() + diffToMon);
+            const end = new Date(start);
+            end.setDate(start.getDate() + 6);
+            return { start, end };
+        }
+
+        function getMonthRange(refDate) {
+            const start = new Date(refDate.getFullYear(), refDate.getMonth(), 1);
+            const end = new Date(refDate.getFullYear(), refDate.getMonth() + 1, 0);
+            return { start, end };
+        }
+
+        // ============================================================
+        // 4. UI 렌더링 함수
+        // ============================================================
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.className = `fixed bottom-24 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl text-white text-xs sm:text-sm font-semibold shadow-xl transition-all duration-300 whitespace-nowrap ${isError ? 'bg-rose-600' : 'bg-slate-900'}`;
+            toast.style.opacity = '1';
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.style.opacity = '0';
+            }, 2600);
+        }
+
+        function setSyncStatus(text, colorClass) {
+            const el = document.getElementById('syncStatus');
+            if (!el) return;
+            el.innerHTML = `<span class="w-2 h-2 rounded-full ${colorClass} inline-block"></span> ${text}`;
+        }
+
+        // 날짜 선택 시 해당 날짜 데이터 로드 및 UI 갱신
+        function loadDateIntoUI(dateStr) {
+            selectedDate = dateStr;
+            document.getElementById('datePicker').value = dateStr;
+
+            const saved = allLogs[dateStr];
+            const dateObj = parseDate(dateStr);
+            const dayIndex = dateObj.getDay();
+            const isWeekend = (dayIndex === 0 || dayIndex === 6);
+
+            currentIsHoliday = saved ? Boolean(saved.isHoliday) : false;
+            currentChecked = new Set(saved?.checkedItems || []);
+            currentCondition = saved?.condition || '좋음';
+            currentPhotos = Array.isArray(saved?.photos) ? [...saved.photos] : [];
+
+            document.getElementById('dadMemo').value = saved?.memo || '';
+            document.getElementById('holidayCheckbox').checked = currentIsHoliday;
+
+            // 주말에는 공휴일 토글 숨김
+            const holidayWrap = document.getElementById('holidayToggleWrap');
+            if (isWeekend) {
+                holidayWrap.classList.add('hidden');
+            } else {
+                holidayWrap.classList.remove('hidden');
+            }
+
+            // AI 피드백 표시
+            const aiCard = document.getElementById('aiFeedbackCard');
+            const aiContent = document.getElementById('aiFeedbackContent');
+            if (saved?.aiFeedback) {
+                aiContent.textContent = saved.aiFeedback;
+                aiCard.classList.remove('hidden');
+            } else {
+                aiCard.classList.add('hidden');
+                aiContent.textContent = '';
+            }
+
+            renderDayHeaderAndChecklists();
+            renderConditionButtons();
+            renderPhotoPreviews();
+        }
+
+        function renderDayHeaderAndChecklists() {
+            const dateObj = parseDate(selectedDate);
+            const dayIndex = dateObj.getDay();
+            const isWeekend = (dayIndex === 0 || dayIndex === 6);
+            const isHolidayOrWeekend = isWeekend || currentIsHoliday;
+
+            // 요일 배지 업데이트
+            const dayBadge = document.getElementById('dayBadge');
+            const dayLabel = DAY_NAMES[dayIndex];
+            if (isWeekend) {
+                dayBadge.textContent = `${dayLabel} · 주말`;
+                dayBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-700';
+            } else if (currentIsHoliday) {
+                dayBadge.textContent = `${dayLabel} · 공휴일`;
+                dayBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800';
+            } else {
+                dayBadge.textContent = `${dayLabel} · 평일`;
+                dayBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700';
+            }
+
+            // 아침 / 오전 섹션 제목 변경
+            const morningTitle = document.getElementById('morningSectionTitle');
+            const morningSub = document.getElementById('morningSectionSub');
+            const morningIcon = document.getElementById('morningIcon');
+            if (isHolidayOrWeekend) {
+                morningTitle.textContent = '오전 훈련';
+                morningSub.textContent = '주말·공휴일 오전에 진행한 훈련을 체크하세요';
+                morningIcon.textContent = '🏅';
+            } else {
+                morningTitle.textContent = '아침 훈련';
+                morningSub.textContent = '평일 아침에 진행한 훈련을 체크하세요';
+                morningIcon.textContent = '☀️';
+            }
+
+            // 오후 섹션 안내 문구
+            document.getElementById('afternoonSectionSub').textContent = isHolidayOrWeekend
+                ? '주말·공휴일 오후 훈련(조천 훈련, 학교 훈련)을 체크하세요'
+                : '평일 오후 학교 훈련을 체크하세요';
+
+            // 저녁 섹션 안내 문구
+            document.getElementById('eveningSectionSub').textContent = isHolidayOrWeekend
+                ? '주말·공휴일 저녁 훈련을 체크하세요'
+                : '평일 요일별 정기 훈련 및 보강 훈련을 체크하세요';
+
+            // 각 섹션 아이템 가져오기
+            const morningItems = getMorningItemsForDay(dayIndex, currentIsHoliday);
+            const afternoonItems = getAfternoonItemsForDay(dayIndex, currentIsHoliday);
+            const eveningItems = getEveningItemsForDay(dayIndex, currentIsHoliday);
+
+            renderChecklistGroup('morningChecklist', morningItems, 'amber');
+            renderChecklistGroup('afternoonChecklist', afternoonItems, 'sky');
+            renderChecklistGroup('eveningChecklist', eveningItems, 'indigo');
+
+            updateSectionCounts(morningItems, afternoonItems, eveningItems);
+        }
+
+        function renderChecklistGroup(containerId, items, theme) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+
+            const themeStyles = {
+                amber: {
+                    active: 'border-amber-500 bg-amber-50/90 ring-1 ring-amber-400',
+                    checkBg: 'bg-amber-500 border-amber-500 text-white',
+                    badgeHighlight: 'bg-amber-100 text-amber-800'
+                },
+                sky: {
+                    active: 'border-sky-500 bg-sky-50/90 ring-1 ring-sky-400',
+                    checkBg: 'bg-sky-500 border-sky-500 text-white',
+                    badgeHighlight: 'bg-sky-100 text-sky-800'
+                },
+                indigo: {
+                    active: 'border-indigo-500 bg-indigo-50/90 ring-1 ring-indigo-400',
+                    checkBg: 'bg-indigo-600 border-indigo-600 text-white',
+                    badgeHighlight: 'bg-indigo-100 text-indigo-800'
+                }
+            }[theme];
+
+            items.forEach(item => {
+                const isChecked = currentChecked.has(item.id);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `w-full text-left p-3.5 rounded-xl border transition-all flex items-center justify-between gap-2 ${
+                    isChecked
+                        ? themeStyles.active
+                        : 'border-slate-200 bg-white hover:bg-slate-50'
+                }`;
+                btn.onclick = () => {
+                    if (currentChecked.has(item.id)) {
+                        currentChecked.delete(item.id);
+                    } else {
+                        currentChecked.add(item.id);
+                    }
+                    renderDayHeaderAndChecklists();
+                };
+
+                btn.innerHTML = `
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span class="w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition ${
+                            isChecked ? themeStyles.checkBg : 'border-slate-300 bg-white text-transparent'
+                        }">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+                            </svg>
+                        </span>
+                        <span class="text-sm font-semibold truncate ${isChecked ? 'text-slate-900' : 'text-slate-700'}">${item.label}</span>
+                    </div>
+                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${
+                        item.highlight ? themeStyles.badgeHighlight : 'bg-slate-100 text-slate-500'
+                    }">${item.badge}</span>
+                `;
+                container.appendChild(btn);
+            });
+        }
+
+        function updateSectionCounts(morningItems, afternoonItems, eveningItems) {
+            const mCount = morningItems.filter(i => currentChecked.has(i.id)).length;
+            const aCount = afternoonItems.filter(i => currentChecked.has(i.id)).length;
+            const eCount = eveningItems.filter(i => currentChecked.has(i.id)).length;
+
+            document.getElementById('morningCountBadge').textContent = `${mCount}개 완료`;
+            document.getElementById('afternoonCountBadge').textContent = `${aCount}개 완료`;
+            document.getElementById('eveningCountBadge').textContent = `${eCount}개 완료`;
+        }
+
+        function renderConditionButtons() {
+            const container = document.getElementById('conditionButtons');
+            container.innerHTML = '';
+            CONDITIONS.forEach(c => {
+                const active = currentCondition === c.value;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `py-2.5 px-1 rounded-xl border text-center transition flex flex-col items-center justify-center gap-1 ${
+                    active ? `${c.color} font-bold shadow-sm` : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                }`;
+                btn.onclick = () => {
+                    currentCondition = c.value;
+                    renderConditionButtons();
+                };
+                btn.innerHTML = `
+                    <span class="text-lg leading-none">${c.emoji}</span>
+                    <span class="text-[11px] sm:text-xs">${c.value}</span>
+                `;
+                container.appendChild(btn);
+            });
+        }
+
+        // ============================================================
+        // 5. 사진 압축 및 미리보기 처리
+        // ============================================================
+        function compressImageFile(file, maxWidth = 900, quality = 0.72) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        let w = img.width;
+                        let h = img.height;
+                        if (w > maxWidth) {
+                            h = Math.round((h * maxWidth) / w);
+                            w = maxWidth;
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, w, h);
+                        const dataUrl = canvas.toDataURL('image/jpeg', quality);
+                        resolve(dataUrl);
+                    };
+                    img.onerror = reject;
+                    img.src = e.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function renderPhotoPreviews() {
+            const grid = document.getElementById('photoPreviewGrid');
+            const badge = document.getElementById('photoCountBadge');
+            badge.textContent = `${currentPhotos.length} / 3`;
+
+            if (currentPhotos.length === 0) {
+                grid.classList.add('hidden');
+                grid.innerHTML = '';
+                return;
+            }
+
+            grid.classList.remove('hidden');
+            grid.innerHTML = '';
+
+            currentPhotos.forEach((photo, idx) => {
+                const wrap = document.createElement('div');
+                wrap.className = 'relative aspect-square rounded-xl overflow-hidden border border-slate-200 bg-slate-100 group';
+                wrap.innerHTML = `
+                    <img src="${photo.dataUrl}" alt="훈련 일지 사진 ${idx + 1}" class="w-full h-full object-cover cursor-pointer" onclick="openPhotoModal('${idx}')">
+                    <button type="button" onclick="removePhoto(${idx})" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/65 hover:bg-rose-600 text-white text-xs flex items-center justify-center transition shadow">
+                        ✕
+                    </button>
+                `;
+                grid.appendChild(wrap);
+            });
+        }
+
+        window.openPhotoModal = function(idx) {
+            const photo = currentPhotos[Number(idx)];
+            if (!photo) return;
+            const modal = document.getElementById('photoModal');
+            document.getElementById('photoModalImg').src = photo.dataUrl;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closePhotoModal = function() {
+            const modal = document.getElementById('photoModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        window.removePhoto = function(idx) {
+            currentPhotos.splice(idx, 1);
+            renderPhotoPreviews();
+        };
+
+        // ============================================================
+        // 6. Gemini AI API 호출 (지수 백오프 적용)
+        // ============================================================
+        async function callGeminiAPI(payload, maxRetries = 4) {
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            let delay = 1000;
+            for (let attempt = 0; attempt <= maxRetries; attempt++) {
+                try {
+                    const res = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!res.ok) {
+                        throw new Error(`HTTP ${res.status}`);
+                    }
+                    const result = await res.json();
+                    const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (text) return text;
+                    throw new Error('Empty AI response');
+                } catch (err) {
+                    if (attempt === maxRetries) throw err;
+                    await new Promise(r => setTimeout(r, delay));
+                    delay *= 2;
+                }
+            }
+        }
+
+        async function requestDailyAIFeedback(logData) {
+            const dateObj = parseDate(logData.date);
+            const dayLabel = DAY_NAMES[dateObj.getDay()];
+            const isHolidayOrWeekend = (dateObj.getDay() === 0 || dateObj.getDay() === 6 || logData.isHoliday);
+
+            const checkedLabels = (logData.checkedItems || []).map(id => ITEM_LABELS[id] || id);
+            const systemPrompt = `당신은 유소년 스포츠(배드민턴/체력 트레이닝) 전문 코치이자 따뜻한 멘토입니다.
+아빠가 아들 '도원이'의 훈련 일지를 기록하면, 아빠의 시각에서 아이를 격려하고 지도할 수 있도록 구체적이고 따뜻한 피드백을 한국어로 작성하세요.
+피드백은 다음 3가지 항목으로 깔끔하게 정리해 주세요:
+1. 오늘 훈련량 및 균형 평가
+2. 아빠가 도원이에게 건네면 좋은 칭찬 한마디
+3. 회복 및 다음 훈련을 위한 짧은 코칭 팁
+(도원이의 손글씨 일지 사진이 함께 첨부된 경우, 사진 속 도원이의 생각이나 훈련 내용도 자연스럽게 언급해 주세요.)`;
+
+            const userText = `날짜: ${logData.date} (${dayLabel}, ${isHolidayOrWeekend ? '주말/공휴일' : '평일'})
+완료한 훈련: ${checkedLabels.length > 0 ? checkedLabels.join(', ') : '체크된 항목 없음'}
+오늘 컨디션: ${logData.condition}
+아빠의 관찰 메모: ${logData.memo || '(별도 메모 없음)'}
+위 기록을 바탕으로 아빠에게 오늘의 피드백을 작성해 주세요.`;
+
+            const parts = [{ text: userText }];
+            // 첨부된 도원이 훈련 일지 사진이 있으면 함께 전달
+            if (Array.isArray(logData.photos) && logData.photos.length > 0) {
+                logData.photos.forEach(p => {
+                    const base64 = p.dataUrl.split(',')[1];
+                    if (base64) {
+                        parts.push({
+                            inlineData: {
+                                mimeType: 'image/jpeg',
+                                data: base64
+                            }
+                        });
+                    }
+                });
+            }
+
+            return await callGeminiAPI({
+                contents: [{ role: 'user', parts }],
+                systemInstruction: { parts: [{ text: systemPrompt }] }
+            });
+        }
+
+        // ============================================================
+        // 7. 저장 및 AI 일일 피드백 실행
+        // ============================================================
+        window.saveCurrentLog = async function(withAI) {
+            const btnSaveOnly = document.getElementById('btnSaveOnly');
+            const btnSaveAndAI = document.getElementById('btnSaveAndAI');
+            const originalAIText = btnSaveAndAI.innerHTML;
+
+            const memo = document.getElementById('dadMemo').value.trim();
+            const existingAI = allLogs[selectedDate]?.aiFeedback || '';
+
+            const logData = {
+                date: selectedDate,
+                isHoliday: currentIsHoliday,
+                checkedItems: Array.from(currentChecked),
+                condition: currentCondition,
+                memo,
+                photos: currentPhotos,
+                aiFeedback: existingAI,
+                updatedAt: new Date().toISOString()
+            };
+
+            try {
+                btnSaveOnly.disabled = true;
+                btnSaveAndAI.disabled = true;
+
+                if (withAI) {
+                    btnSaveAndAI.innerHTML = `<span class="animate-pulse">AI 코치가 분석 중입니다...</span>`;
+                    const feedback = await requestDailyAIFeedback(logData);
+                    logData.aiFeedback = feedback;
+                }
+
+                // 메모리 즉시 반영
+                allLogs[selectedDate] = logData;
+
+                // Firestore 저장 (인증된 경우)
+                if (db && currentUser) {
+                    const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'training_logs', selectedDate);
+                    await setDoc(docRef, logData, { merge: true });
+                }
+
+                // UI 갱신
+                if (logData.aiFeedback) {
+                    document.getElementById('aiFeedbackContent').textContent = logData.aiFeedback;
+                    document.getElementById('aiFeedbackCard').classList.remove('hidden');
+                }
+                renderHistoryList();
+                renderReportView();
+
+                showToast(withAI ? '기록 저장 및 AI 피드백이 완료되었습니다!' : '오늘의 훈련 기록이 저장되었습니다.');
+            } catch (err) {
+                console.error(err);
+                showToast('저장 또는 AI 분석 중 문제가 발생했습니다. 다시 시도해 주세요.', true);
+            } finally {
+                btnSaveOnly.disabled = false;
+                btnSaveAndAI.disabled = false;
+                btnSaveAndAI.innerHTML = originalAIText;
+            }
+        };
+
+        // ============================================================
+        // 8. 주간 · 월간 평가 및 그래프 렌더링
+        // ============================================================
+        window.setReportMode = function(mode) {
+            reportMode = mode;
+            const btnWeek = document.getElementById('btnModeWeek');
+            const btnMonth = document.getElementById('btnModeMonth');
+            if (mode === 'week') {
+                btnWeek.className = 'flex-1 sm:flex-none px-4 py-2 text-xs sm:text-sm font-bold rounded-lg bg-white text-blue-600 shadow-sm transition';
+                btnMonth.className = 'flex-1 sm:flex-none px-4 py-2 text-xs sm:text-sm font-bold rounded-lg text-slate-600 hover:text-slate-900 transition';
+                document.getElementById('aiReportTitle').textContent = 'AI 주간 종합 평가';
+            } else {
+                btnMonth.className = 'flex-1 sm:flex-none px-4 py-2 text-xs sm:text-sm font-bold rounded-lg bg-white text-blue-600 shadow-sm transition';
+                btnWeek.className = 'flex-1 sm:flex-none px-4 py-2 text-xs sm:text-sm font-bold rounded-lg text-slate-600 hover:text-slate-900 transition';
+                document.getElementById('aiReportTitle').textContent = 'AI 월간 종합 평가';
+            }
+            renderReportView();
+        };
+
+        window.shiftReportPeriod = function(delta) {
+            if (reportMode === 'week') {
+                reportRefDate.setDate(reportRefDate.getDate() + delta * 7);
+            } else {
+                reportRefDate.setMonth(reportRefDate.getMonth() + delta);
+            }
+            renderReportView();
+        };
+
+        function getCurrentPeriodInfo() {
+            const range = reportMode === 'week' ? getWeekRange(reportRefDate) : getMonthRange(reportRefDate);
+            const startStr = formatDate(range.start);
+            const endStr = formatDate(range.end);
+            const periodKey = `${reportMode}_${startStr}_${endStr}`;
+
+            let label = '';
+            if (reportMode === 'week') {
+                label = `${startStr.slice(5).replace('-', '.')} ~ ${endStr.slice(5).replace('-', '.')}`;
+            } else {
+                label = `${range.start.getFullYear()}년 ${range.start.getMonth() + 1}월`;
+            }
+
+            const logsInPeriod = Object.values(allLogs)
+                .filter(log => log.date >= startStr && log.date <= endStr)
+                .sort((a, b) => a.date.localeCompare(b.date));
+
+            return { startStr, endStr, periodKey, label, logsInPeriod };
+        }
+
+        function renderReportView() {
+            const { periodKey, label, logsInPeriod } = getCurrentPeriodInfo();
+            document.getElementById('reportPeriodLabel').textContent = label;
+
+            let morningTotal = 0;
+            let afternoonTotal = 0;
+            let eveningTotal = 0;
+            const itemCounts = {};
+
+            logsInPeriod.forEach(log => {
+                (log.checkedItems || []).forEach(id => {
+                    itemCounts[id] = (itemCounts[id] || 0) + 1;
+                    if (id.startsWith('m_') || id.startsWith('am_')) morningTotal++;
+                    else if (id.startsWith('a_')) afternoonTotal++;
+                    else if (id.startsWith('e_')) eveningTotal++;
+                });
+            });
+
+            document.getElementById('statTotalDays').textContent = `${logsInPeriod.length}일`;
+            document.getElementById('statMorningCount').textContent = `${morningTotal}회`;
+            document.getElementById('statAfternoonCount').textContent = `${afternoonTotal}회`;
+            document.getElementById('statEveningCount').textContent = `${eveningTotal}회`;
+
+            // 항목별 바 차트
+            const barsContainer = document.getElementById('reportBars');
+            const entries = Object.entries(itemCounts).sort((a, b) => b[1] - a[1]);
+
+            if (entries.length === 0) {
+                barsContainer.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">이 기간에 기록된 훈련 항목이 아직 없습니다.</p>`;
+            } else {
+                const maxVal = Math.max(...entries.map(e => e[1]), 1);
+                barsContainer.innerHTML = entries.map(([id, count]) => {
+                    const pct = Math.round((count / maxVal) * 100);
+                    const itemLabel = ITEM_LABELS[id] || id;
+                    let barColor = 'bg-indigo-500';
+                    if (id.startsWith('m_') || id.startsWith('am_')) barColor = 'bg-amber-500';
+                    else if (id.startsWith('a_')) barColor = 'bg-sky-500';
+
+                    return `
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-xs font-semibold">
+                                <span class="text-slate-700">${itemLabel}</span>
+                                <span class="text-slate-900">${count}회</span>
+                            </div>
+                            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                                <div class="h-full ${barColor} rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // 저장된 AI 리포트 표시
+            const reportBox = document.getElementById('aiPeriodReportBox');
+            if (allPeriodReports[periodKey]) {
+                reportBox.textContent = allPeriodReports[periodKey];
+            } else {
+                reportBox.textContent = '버튼을 눌러 선택한 기간의 AI 종합 평가를 받아보세요.';
+            }
+        }
+
+        window.generatePeriodReport = async function() {
+            const { startStr, endStr, periodKey, label, logsInPeriod } = getCurrentPeriodInfo();
+            if (logsInPeriod.length === 0) {
+                showToast('선택한 기간에 저장된 훈련 기록이 없습니다.', true);
+                return;
+            }
+
+            const btn = document.getElementById('btnGeneratePeriodAI');
+            const reportBox = document.getElementById('aiPeriodReportBox');
+            const originalHTML = btn.innerHTML;
+
+            try {
+                btn.disabled = true;
+                btn.innerHTML = `<span class="animate-pulse">종합 평가 작성 중...</span>`;
+                reportBox.textContent = 'AI 코치가 기간 내 훈련 데이터를 꼼꼼히 분석하고 있습니다...';
+
+                const summaryLines = logsInPeriod.map(log => {
+                    const items = (log.checkedItems || []).map(id => ITEM_LABELS[id] || id).join(', ') || '없음';
+                    return `- ${log.date} (컨디션: ${log.condition}): [${items}] / 메모: ${log.memo || '없음'}`;
+                }).join('\n');
+
+                const periodName = reportMode === 'week' ? '주간' : '월간';
+                const systemPrompt = `당신은 유소년 선수(도원이)를 지도하는 전문 코치입니다.
+아빠가 기록한 ${periodName} 훈련 데이터를 분석하여 아빠에게 보고하는 형식의 종합 평가 리포트를 작성하세요.
+다음 구조로 깔끔하게 작성해 주세요:
+1. [훈련량 및 성실도 총평]: 평일 아침 훈련(벽치기/줄넘기/러닝), 주말·공휴일 오전 훈련(트레이닝 센터/개인 레슨/줄넘기), 오후 훈련(학교 훈련, 조천 훈련), 저녁 훈련(서킷 훈련, 트레이닝 센터, 복합체육관, 줄넘기, 개인 훈련)의 전체적인 소화율 평가.
+2. [컨디션 및 피로도 관리]: 기간 내 컨디션 변화와 과부하 여부 체크.
+3. [가장 칭찬할 점]: 도원이에게 꼭 해줄 칭찬 포인트.
+4. [다음 ${reportMode === 'week' ? '주' : '달'} 훈련 및 관리 제안]: 아빠가 신경 쓰면 좋은 구체적 팁.`;
+
+                const userPrompt = `평가 기간: ${label} (${startStr} ~ ${endStr})
+총 기록일수: ${logsInPeriod.length}일
+상세 훈련 로그:
+${summaryLines}`;
+
+                const reportText = await callGeminiAPI({
+                    contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+                    systemInstruction: { parts: [{ text: systemPrompt }] }
+                });
+
+                allPeriodReports[periodKey] = reportText;
+                reportBox.textContent = reportText;
+
+                if (db && currentUser) {
+                    const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'ai_reports', periodKey);
+                    await setDoc(docRef, {
+                        periodKey,
+                        mode: reportMode,
+                        label,
+                        content: reportText,
+                        updatedAt: new Date().toISOString()
+                    }, { merge: true });
+                }
+
+                showToast(`AI ${periodName} 종합 평가가 생성되었습니다!`);
+            } catch (err) {
+                console.error(err);
+                reportBox.textContent = '평가 생성 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.';
+                showToast('AI 평가 생성에 실패했습니다.', true);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalHTML;
+            }
+        };
+
+        // ============================================================
+        // 9. 누적 기록 리스트 렌더링
+        // ============================================================
+        function renderHistoryList() {
+            const list = document.getElementById('historyList');
+            const sorted = Object.values(allLogs).sort((a, b) => b.date.localeCompare(a.date));
+            document.getElementById('historyTotalCount').textContent = `총 ${sorted.length}일`;
+            const settingsCountEl = document.getElementById('settingsLogCount');
+            if (settingsCountEl) settingsCountEl.textContent = `누적 ${sorted.length}일 기록됨`;
+                list.innerHTML = `
+                    <div class="bg-white rounded-2xl p-10 text-center border border-slate-200/80">
+                        <p class="text-slate-400 text-sm">아직 저장된 훈련 기록이 없습니다.<br>오늘의 훈련을 체크하고 저장해 보세요!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = sorted.map(log => {
+                const dateObj = parseDate(log.date);
+                const dayLabel = DAY_NAMES[dateObj.getDay()];
+                const items = log.checkedItems || [];
+                const photoCount = (log.photos || []).length;
+
+                const badgesHTML = items.map(id => {
+                    let cls = 'bg-indigo-50 text-indigo-700';
+                    if (id.startsWith('m_') || id.startsWith('am_')) cls = 'bg-amber-50 text-amber-800';
+                    else if (id.startsWith('a_')) cls = 'bg-sky-50 text-sky-800';
+                    return `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold ${cls}">${ITEM_LABELS[id] || id}</span>`;
+                }).join('');
+
+                return `
+                    <div onclick="jumpToDate('${log.date}')" class="bg-white hover:bg-slate-50 rounded-2xl p-4 shadow-sm border border-slate-200/80 cursor-pointer transition space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="text-sm font-bold text-slate-900">${log.date}</span>
+                                <span class="text-xs font-semibold text-slate-500">${dayLabel}</span>
+                                ${log.isHoliday ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">공휴일</span>' : ''}
+                            </div>
+                            <div class="flex items-center gap-2">
+                                ${photoCount > 0 ? `<span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">📷 ${photoCount}</span>` : ''}
+                                ${log.aiFeedback ? `<span class="text-[11px] font-semibold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full">AI 피드백</span>` : ''}
+                                <span class="text-xs font-bold text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-full">${log.condition || '보통'}</span>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5">
+                            ${badgesHTML || '<span class="text-xs text-slate-400">체크된 훈련 없음</span>'}
+                        </div>
+                        ${log.memo ? `<p class="text-xs text-slate-600 line-clamp-2 bg-slate-50 p-2.5 rounded-xl">${escapeHtml(log.memo)}</p>` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        // ============================================================
+        // 10. 네비게이션 및 이벤트 핸들러
+        // ============================================================
+        window.switchTab = function(tabName) {
+            const views = {
+                daily: document.getElementById('viewDaily'),
+                report: document.getElementById('viewReport'),
+                history: document.getElementById('viewHistory'),
+                settings: document.getElementById('viewSettings')
+            };
+            const btns = {
+                daily: document.getElementById('tabBtnDaily'),
+                report: document.getElementById('tabBtnReport'),
+                history: document.getElementById('tabBtnHistory'),
+                settings: document.getElementById('tabBtnSettings')
+            };
+
+            Object.keys(views).forEach(k => {
+                if (k === tabName) {
+                    views[k].classList.remove('hidden');
+                    btns[k].className = 'flex flex-col items-center justify-center py-1.5 rounded-xl text-blue-600 transition';
+                    btns[k].querySelector('span').className = 'text-[11px] font-bold';
+                } else {
+                    views[k].classList.add('hidden');
+                    btns[k].className = 'flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-slate-700 transition';
+                    btns[k].querySelector('span').className = 'text-[11px] font-semibold';
+                }
+            });
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            if (tabName === 'report') renderReportView();
+            if (tabName === 'history') renderHistoryList();
+        };
+
+        // ============================================================
+        // 10-1. PWA 매니페스트 동적 생성 & 앱 설치 핸들러
+        // ============================================================
+        let deferredInstallPrompt = null;
+
+        function setupPWAManifest() {
+            const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2563eb"/><stop offset="100%" stop-color="#4f46e5"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#g)"/><path d="M168 256l60 60 124-124" fill="none" stroke="#ffffff" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+            const iconUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgIcon)}`;
+
+            const appleIcon = document.getElementById('appleTouchIcon');
+            if (appleIcon) appleIcon.href = iconUrl;
+
+            const manifestObj = {
+                name: '아빠가 쓰는 도원이 훈련 일지',
+                short_name: '도원이 훈련일지',
+                description: '도원이의 일일·주간·월간 훈련 기록과 AI 코치 피드백 앱',
+                start_url: '.',
+                display: 'standalone',
+                background_color: '#f8fafc',
+                theme_color: '#2563eb',
+                icons: [
+                    { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+                    { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+                ]
+            };
+
+            const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+            const manifestLink = document.getElementById('dynamicManifest');
+            if (manifestLink) manifestLink.href = URL.createObjectURL(manifestBlob);
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            const bannerBtn = document.getElementById('pwaInstallBannerBtn');
+            if (bannerBtn) {
+                bannerBtn.classList.remove('hidden');
+                bannerBtn.classList.add('flex');
+            }
+        });
+
+        window.handleInstallClick = async function() {
+            if (deferredInstallPrompt) {
+                deferredInstallPrompt.prompt();
+                const choice = await deferredInstallPrompt.userChoice;
+                if (choice.outcome === 'accepted') {
+                    showToast('홈 화면에 앱 설치가 완료되었습니다!');
+                }
+                deferredInstallPrompt = null;
+            } else {
+                switchTab('settings');
+                showToast('아래 안내에 따라 홈 화면에 추가해 보세요!');
+            }
+        };
+
+        // ============================================================
+        // 10-2. 훈련 데이터 백업 / 복원 (JSON)
+        // ============================================================
+        window.exportBackupData = function() {
+            const payload = {
+                exportedAt: new Date().toISOString(),
+                logs: allLogs,
+                reports: allPeriodReports
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `dowon_training_backup_${formatDate(new Date())}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('전체 훈련 기록 백업 파일이 다운로드되었습니다.');
+        };
+
+        document.getElementById('importBackupInput').addEventListener('change', async (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            try {
+                const text = await file.text();
+                const parsed = JSON.parse(text);
+                const importedLogs = parsed.logs || {};
+                const importedReports = parsed.reports || {};
+
+                let count = 0;
+                for (const [dateKey, logObj] of Object.entries(importedLogs)) {
+                    allLogs[dateKey] = logObj;
+                    count++;
+                    if (db && currentUser) {
+                        const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'training_logs', dateKey);
+                        await setDoc(docRef, logObj, { merge: true });
+                    }
+                }
+                for (const [pKey, content] of Object.entries(importedReports)) {
+                    allPeriodReports[pKey] = content;
+                    if (db && currentUser) {
+                        const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'ai_reports', pKey);
+                        await setDoc(docRef, { periodKey: pKey, content, updatedAt: new Date().toISOString() }, { merge: true });
+                    }
+                }
+
+                loadDateIntoUI(selectedDate);
+                renderHistoryList();
+                renderReportView();
+                showToast(`총 ${count}일의 훈련 기록을 성공적으로 복원했습니다!`);
+            } catch (err) {
+                console.error(err);
+                showToast('올바른 백업 파일이 아닙니다.', true);
+            } finally {
+                e.target.value = '';
+            }
+        });
+
+            if (tabName === 'report') renderReportView();
+            if (tabName === 'history') renderHistoryList();
+        };
+
+        window.changeDate = function(delta) {
+            const d = parseDate(selectedDate);
+            d.setDate(d.getDate() + delta);
+            loadDateIntoUI(formatDate(d));
+        };
+
+        window.goToday = function() {
+            loadDateIntoUI(formatDate(new Date()));
+        };
+
+        window.jumpToDate = function(dateStr) {
+            loadDateIntoUI(dateStr);
+            switchTab('daily');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        // DOM 이벤트 바인딩
+        document.getElementById('datePicker').addEventListener('change', (e) => {
+            if (e.target.value) loadDateIntoUI(e.target.value);
+        });
+
+        document.getElementById('holidayCheckbox').addEventListener('change', (e) => {
+            currentIsHoliday = e.target.checked;
+            renderDayHeaderAndChecklists();
+        });
+
+        document.getElementById('photoInput').addEventListener('change', async (e) => {
+            const files = Array.from(e.target.files || []);
+            if (files.length === 0) return;
+
+            const remaining = 3 - currentPhotos.length;
+            if (remaining <= 0) {
+                showToast('사진은 하루 최대 3장까지 올릴 수 있습니다.', true);
+                e.target.value = '';
+                return;
+            }
+
+            const toProcess = files.slice(0, remaining);
+            for (const file of toProcess) {
+                try {
+                    const dataUrl = await compressImageFile(file);
+                    currentPhotos.push({ dataUrl });
+                } catch (err) {
+                    console.error(err);
+                    showToast('사진을 처리하는 중 오류가 발생했습니다.', true);
+                }
+            }
+            renderPhotoPreviews();
+            e.target.value = '';
+        });
+
+        // ============================================================
+        // 11. Firebase 초기화 및 실시간 동기화
+        // ============================================================
+        async function initFirebase() {
+            try {
+                if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+                    setSyncStatus('임시 모드 (현재 세션 저장)', 'bg-slate-400');
+                    return;
+                }
+
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                // RULE 3: 인증 완료 후 쿼리 실행
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                onAuthStateChanged(auth, (user) => {
+                    if (!user) return;
+                    currentUser = user;
+                    setSyncStatus('클라우드 자동 동기화 중', 'bg-emerald-500');
+
+                    // RULE 1 & RULE 2: 엄격한 경로 & 단순 collection 구독
+                    const logsCol = collection(db, 'artifacts', appId, 'users', user.uid, 'training_logs');
+                    onSnapshot(logsCol, (snapshot) => {
+                        const updated = {};
+                        snapshot.forEach(docSnap => {
+                            const data = docSnap.data();
+                            if (data && data.date) {
+                                updated[data.date] = data;
+                            }
+                        });
+                        allLogs = updated;
+                        // 현재 보고 있는 날짜가 처음 로드된 경우 반영
+                        if (!window._initialLoaded) {
+                            window._initialLoaded = true;
+                            loadDateIntoUI(selectedDate);
+                        }
+                        renderHistoryList();
+                        renderReportView();
+                    }, (error) => {
+                        console.error('Logs sync error:', error);
+                        setSyncStatus('동기화 오류 (재연결 대기)', 'bg-rose-500');
+                    });
+
+                    const reportsCol = collection(db, 'artifacts', appId, 'users', user.uid, 'ai_reports');
+                    onSnapshot(reportsCol, (snapshot) => {
+                        const updatedReports = {};
+                        snapshot.forEach(docSnap => {
+                            const data = docSnap.data();
+                            if (data && data.periodKey) {
+                                updatedReports[data.periodKey] = data.content;
+                            }
+                        });
+                        allPeriodReports = updatedReports;
+                        renderReportView();
+                    }, (error) => {
+                        console.error('Reports sync error:', error);
+                    });
+                });
+            } catch (err) {
+                console.error('Firebase init error:', err);
+                setSyncStatus('임시 모드 (현재 세션 저장)', 'bg-slate-400');
+            }
+        }
+
+        // 초기 화면 렌더링
+        setupPWAManifest();
+        loadDateIntoUI(selectedDate);
+        initFirebase();
+    </script>
+</body>
+</html>
